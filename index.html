@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bouncing Hello World</title>
+    <style>
+        /* 1. Basic Setup: Make the body fill the viewport and hide scrollbars */
+        body {
+            margin: 0;
+            overflow: hidden;
+            background-color: #000; /* Black background like a classic screen */
+            display: flex; /* Use flexbox to easily center content initially */
+            justify-content: center;
+            align-items: center;
+            height: 100vh; /* 100% of the viewport height */
+        }
+
+        /* 2. Style the "Hello World" element */
+        #bouncing-text {
+            position: absolute; /* Crucial for controlling movement with JS */
+            padding: 10px 20px;
+            font-family: Arial, sans-serif;
+            font-size: 3em; /* Large text */
+            font-weight: bold;
+            color: #fff; /* White text by default */
+            /* Add a subtle box shadow for a 'floating' look */
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="bouncing-text">Hello World</div>
+
+    <script>
+        const textElement = document.getElementById('bouncing-text');
+        const screenWidth = window.innerWidth;
+        const screenHeight = window.innerHeight;
+
+        // Initial position and speed
+        let x = 50; // starting X position
+        let y = 50; // starting Y position
+        let dx = 3; // speed and direction in X (positive is right)
+        let dy = 3; // speed and direction in Y (positive is down)
+
+        // Array of colors for the 'logo change' effect
+        const colors = ['#f00', '#0f0', '#00f', '#ff0', '#0ff', '#f0f'];
+        let colorIndex = 0;
+
+        /**
+         * The main animation loop.
+         * It updates the position and checks for boundary collisions.
+         */
+        function animate() {
+            // Get the current dimensions of the text element
+            const textWidth = textElement.clientWidth;
+            const textHeight = textElement.clientHeight;
+
+            // 1. Update Position
+            x += dx;
+            y += dy;
+
+            // 2. Check for Horizontal (Left/Right) Collisions
+            if (x + textWidth >= screenWidth || x <= 0) {
+                // Reverse direction (bounce)
+                dx = -dx;
+
+                // Change color on bounce
+                colorIndex = (colorIndex + 1) % colors.length;
+                textElement.style.color = colors[colorIndex];
+                textElement.style.boxShadow = `0 0 20px ${colors[colorIndex]}`;
+
+                // Prevent the text from getting stuck outside the boundary
+                if (x <= 0) x = 0;
+                if (x + textWidth >= screenWidth) x = screenWidth - textWidth;
+            }
+
+            // 3. Check for Vertical (Top/Bottom) Collisions
+            if (y + textHeight >= screenHeight || y <= 0) {
+                // Reverse direction (bounce)
+                dy = -dy;
+
+                // Change color on bounce
+                colorIndex = (colorIndex + 1) % colors.length;
+                textElement.style.color = colors[colorIndex];
+                textElement.style.boxShadow = `0 0 20px ${colors[colorIndex]}`;
+
+                // Prevent the text from getting stuck outside the boundary
+                if (y <= 0) y = 0;
+                if (y + textHeight >= screenHeight) y = screenHeight - textHeight;
+            }
+
+            // 4. Apply the new position to the element
+            textElement.style.left = x + 'px';
+            textElement.style.top = y + 'px';
+
+            // 5. Loop the animation! (Standard way for smooth animation)
+            requestAnimationFrame(animate);
+        }
+
+        // Start the animation when the script runs
+        animate();
+
+        // Optional: Recalculate screen dimensions if the window is resized
+        window.addEventListener('resize', () => {
+            screenWidth = window.innerWidth;
+            screenHeight = window.innerHeight;
+        });
+
+    </script>
+</body>
+</html>
